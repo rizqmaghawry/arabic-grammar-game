@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مراجعة النحو النهائية – الصف السادس</title>
+
+<style>
+body{
+  margin:0;
+  font-family:"Cairo",Tahoma;
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.app{
+  width:100%;
+  max-width:900px;
+  background:#fff;
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 25px 60px rgba(0,0,0,.35);
+}
+header{text-align:center;}
+header h1{margin:0;color:#1e3c72;}
+header p{margin:5px 0 15px;color:#555;}
+
+.timer{text-align:center;margin:10px 0;}
+.circle{
+  width:90px;height:90px;border-radius:50%;
+  border:8px solid #ddd;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  font-size:26px;font-weight:bold;
+  color:#1e3c72;
+}
+
+.card{
+  background:#f7f9fc;
+  padding:25px;
+  border-radius:16px;
+}
+
+#question{font-size:21px;line-height:1.7;margin-bottom:15px;}
+
+.answers button{
+  width:100%;
+  padding:14px;
+  margin-bottom:10px;
+  font-size:17px;
+  border:none;
+  border-radius:12px;
+  background:#e9eef6;
+  cursor:pointer;
+}
+
+.correct{background:#4CAF50!important;color:#fff;}
+.wrong{background:#E53935!important;color:#fff;}
+
+#next{
+  display:none;
+  width:100%;
+  padding:15px;
+  font-size:18px;
+  background:#1e3c72;
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+<header>
+  <h1>مراجعة النحو النهائية</h1>
+  <p>الصف السادس الابتدائي</p>
+</header>
+
+<div class="timer">
+  <div class="circle" id="time">10</div>
+</div>
+
+<div class="card">
+  <div id="question"></div>
+  <div class="answers" id="answers"></div>
+  <button id="next" onclick="nextQ()">السؤال التالي</button>
+</div>
+</div>
+
+<script>
+const questions = [
+["رأيت ........ في النادي",["حموك","حماك","حميك"],2],
+["أصبح أخوك ........ خلق",["ذو","ذا","ذي"],2],
+["فم المؤمن ينطق بالصدق، العلامة الإعرابية لكلمة فم هي:",["الواو","الضمة","الكسرة"],2],
+["كان ........ رجلاً طيباً",["حموك","حماك","حميك"],1],
+["يحترم الناس ........ الخلق الكريم",["ذو","ذا","ذي"],2],
+["مررت بـ ........ في المدرسة",["أخوك","أخاك","أخيك"],3],
+["نظف ........ بعد الأكل",["فوك","فاك","فيك"],2],
+["ليت ........ مهذب",["أخوك","أخاك","أخيك"],2],
+["استعن بذي علم، كلمة بذي مجرورة بـ:",["الكسرة","الياء","الألف"],2],
+["جاء الأب من العمل، كلمة الأب تعرب:",["فاعلاً مرفوعاً بالضمة","فاعلاً مرفوعاً بالواو","مفعولاً به"],1],
+
+["صار السفر ........",["ميسورٌ","ميسوراً","ميسورٍ"],2],
+["أمسى العصفور ........",["مشقشقٌ","مشقشقاً","مشقشقٍ"],2],
+["أصبح العلم ........ تسعى إليه الأمم",["مطلباً","مطلبٌ","مطلبٍ"],1],
+["المصريون أضحوا متسلحين بالعلم، خبر أضحى هو:",["المصريون","العلم","متسلحين"],3],
+["تصبح مكانتها عالية، إعراب عالية:",["خبر تصبح مرفوع","خبر تصبح منصوب","اسم تصبح مرفوع"],2],
+["ظل المعلم ينشر الخير، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],2],
+["أصبح العاملان ........",["مجتهدان","مجتهدين","مجتهدات"],2],
+["باتت الطبيبة ........",["ساهرةٌ","ساهرةً","ساهرةٍ"],2],
+["أضحى العاملان نشيطين، علامة نصب الخبر:",["الفتحة","الياء","الكسرة"],2],
+["سيظل التطوير في أيدي العلماء، نوع الخبر:",["جملة اسمية","مفرد","شبه جملة"],3],
+
+["إن المهندسين ........",["ماهرون","ماهرين","ماهرينِ"],1],
+["لعل السفر غداً، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],3],
+["إن الشمس نورها منتشر، نوع الخبر:",["مفرد","جملة اسمية","جملة فعلية"],2],
+["إن العلم طريق العقلاء، إعراب طريق:",["خبر إن مرفوع","خبر إن منصوب","اسم إن منصوب"],1],
+["ليت الشباب يعود، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],2],
+["إن الخير في إصلاح النفس، نوع الخبر:",["جملة اسمية","مفرد","شبه جملة"],3],
+["لعل المسافرين ........",["قادمون","قادمين","قادمات"],1],
+["إن المؤمنين صادقون، علامة إعراب المؤمنين:",["الياء","الفتحة","الكسرة"],1],
+["كأن ........ قمر",["الفتاةُ","الفتاةَ","الفتاةِ"],2],
+["ليت الجميع يلتزمون بالصدق، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],2],
+
+["الرياضة مفيدة للجسم، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],1],
+["العلم فوائده كثيرة، نوع الخبر:",["مفرد","جملة اسمية","جملة فعلية"],2],
+["المجتهد نجح في الامتحان، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],2],
+["النجوم مضيئة، نوع الخبر:",["مفرد","جملة اسمية","شبه جملة"],1],
+["مصر هي بلادي، نوع الخبر:",["مفرد","جملة اسمية","جملة فعلية"],2],
+["العصفور بين الأغصان، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],3],
+["الكتاب فوق المكتب، نوع الخبر:",["مفرد","جملة اسمية","شبه جملة"],3],
+["المخلصون قلوبهم رحيمة، نوع الخبر:",["مفرد","جملة اسمية","جملة فعلية"],2],
+["الأم تساعد الأبناء، نوع الخبر:",["مفرد","جملة فعلية","شبه جملة"],2],
+["العدل هو سبيل الإصلاح، نوع الخبر:",["مفرد","جملة اسمية","جملة فعلية"],2],
+
+["أجتهد رغبةً في التفوق، إعراب رغبة:",["مفعول به","مفعول لأجله","نعت"],2],
+["قرأت مقالاً مفيداً، إعراب مفيداً:",["حال","خبر","نعت"],3],
+["زرت طبيبين ماهرين، النعت هو:",["زرت","طبيبين","ماهرين"],3],
+["تشتهر مصر بصناعة الجلود، علامة إعراب الجلود:",["الفتحة","الضمة","الكسرة"],3],
+["هو تلميذ نجيب، نوع المعرفة:",["ضمير","اسم إشارة","اسم موصول"],1],
+["هذا كتاب مفيد، نوع المعرفة:",["ضمير","اسم إشارة","علم"],2],
+["العلم طريق العقلاء، إعراب العقلاء:",["نعت","مضاف إليه","مفعول به"],2],
+["رأيت عصفوراً جميلاً، كلمة عصفوراً:",["نكرة","معرفة","اسم فعل"],1],
+["تقدّر مصر المجتهدات، علامة إعراب المجتهدات:",["الفتحة","الضمة","الكسرة"],3],
+["يسير الأبناء على خطى السابقين، علامة إعراب خطى:",["الكسرة المقدرة","الياء","الفتحة"],1]
+];
+
+let i=0,score=0,time=10,timer;
+
+function loadQ(){
+  clearInterval(timer);
+  time=10;
+  document.getElementById("time").textContent=time;
+  document.getElementById("next").style.display="none";
+
+  let q=questions[i];
+  document.getElementById("question").textContent=`(${i+1}/50) `+q[0];
+  let a=document.getElementById("answers");
+  a.innerHTML="";
+
+  q[1].forEach((opt,idx)=>{
+    let b=document.createElement("button");
+    b.textContent=opt;
+    b.onclick=()=>check(b,idx+1,q[2]);
+    a.appendChild(b);
+  });
+
+  timer=setInterval(()=>{
+    time--;
+    document.getElementById("time").textContent=time;
+    if(time===0){
+      clearInterval(timer);
+      document.getElementById("next").style.display="block";
+    }
+  },1000);
+}
+
+function check(btn,sel,cor){
+  clearInterval(timer);
+  document.querySelectorAll(".answers button").forEach(b=>b.disabled=true);
+  if(sel===cor){btn.classList.add("correct");score++;}
+  else{btn.classList.add("wrong");}
+  document.getElementById("next").style.display="block";
+}
+
+function nextQ(){
+  i++;
+  if(i<questions.length){loadQ();}
+  else{
+    document.querySelector(".card").innerHTML=
+    `<h2 style="text-align:center">انتهت المراجعة</h2>
+     <p style="text-align:center;font-size:20px">
+     نتيجتك: ${score} من 50</p>`;
+  }
+}
+
+loadQ();
+</script>
+
+</body>
+</html>
